@@ -35,3 +35,10 @@ jobs:
           sudo apt-get install -y -qq default-mysql-client
           mysql -h127.0.0.1 -uroot -proot setupforge_test < sql/setup.sql
           mysql -h127.0.0.1 -uroot -proot setupforge_test -e "SELECT COUNT(*) AS posts FROM post_overview; SELECT COUNT(*) AS comments FROM latest_comments; SHOW TRIGGERS;"
+      - name: Test content clearing and account deletion
+        env:
+          DB_HOST: 127.0.0.1
+          DB_NAME: setupforge_test
+          DB_USER: root
+          DB_PASS: root
+        run: php tests/test_user_cleanup.php
