@@ -77,9 +77,9 @@
                         <input type="hidden" name="id" value="<?php echo (int) $person['user_id']; ?>">
                         <input type="hidden" name="confirm_action" value="yes">
                         <button class="warning-button" name="action" value="clear_user"
-                            onclick="return confirm('Remove ALL posts, comments, likes and uploaded images for <?php echo escape($person['username']); ?>? The account will stay. This cannot be undone.');">Clear user's content</button>
+                            onclick="return confirm('Clear this account\'s posts, comments, likes and uploaded images? The account will stay. This cannot be undone.');">Clear user's content</button>
                         <button class="danger-button" name="action" value="delete_user"
-                            onclick="return confirm('PERMANENTLY delete <?php echo escape($person['username']); ?> and every post, comment, like and uploaded image from this account?');">Delete user and all data</button>
+                            onclick="return confirm('PERMANENTLY delete this account and all of its posts, comments, likes and images?');">Delete user and all data</button>
                     </form>
                 </details>
             <?php } ?>
