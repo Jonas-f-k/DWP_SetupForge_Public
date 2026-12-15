@@ -31,7 +31,7 @@ Sign out and back in. The **Admin** link then appears. There is deliberately no 
 
 **Member:** register, login, logout, edit profile, upload and edit own images, delete own posts, explore/search/filter pictures, like or unlike posts, add or delete own comments.
 
-**Owner/admin:** use a protected dashboard to review and edit any post, hide or feature pictures, make pictures sticky, edit user profiles, set roles, ban/delete users, change About/Rules/Contact pages, and update the site name and accent colour. Recent post changes are logged by database triggers.
+**Owner/admin:** protected dashboard with separate Users (default), Posts, Pages, and Settings sections. Users has account search and per-user counts (posts, comments and likes). The owner can clear a user's posts, comments, likes and uploaded files while keeping the account, or delete the entire account and related records. Both actions are confirmed and prevent self-deletion. Posts are shown only on the Posts tab (20 per page). Admins can also hide/feature/sticky posts, ban users, edit information pages and change the site name and accent colour. Recent post changes are logged by database triggers.
 
 **Database:** eight tables (users, categories, posts, likes, comments, content_pages, site_settings, post_history); two views (post_overview, latest_comments); two triggers (post_created, post_updated); two explicit indexes.
 
@@ -62,3 +62,8 @@ After deployment, manually verify registration, log-in, upload, comments, likes,
 ## Source and report
 
 Built on the existing DWP_SetupForge_Public structure. The accompanying report explains the sitemap, MVC-style separation, sessions, security, SQL queries, two views, two triggers, 3NF and remaining limitations.
+
+
+## Important: existing live website and spam-test cleanup
+
+The changes are kept on the `exam-project-completion-2026` Git branch. They are **not deployed** to the public site until merged and uploaded. To use the cleaner admin panel, deploy the updated PHP files and CSS. If the live database is already on the existing SetupForge schema, **do not rerun `sql/setup.sql`**: that setup script uses DROP TABLE and will erase live data. The separate Users tab lets you locate a test account and choose "Clear user's content" (keep login) or "Delete user and all data" (full removal). No data is deleted merely by opening the admin dashboard. Both actions require an authenticated admin, a valid CSRF token and a confirmation click.
