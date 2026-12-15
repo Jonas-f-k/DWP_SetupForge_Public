@@ -350,3 +350,24 @@ body > img {
         animation-iteration-count: 1 !important;
     }
 }
+
+/* Small administration and Explore layouts, based on the existing site style. */
+.admin-counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:28px 0; }
+.admin-counts > div { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:19px; }
+.admin-counts strong { display:block; font-size:30px; line-height:1.2; color:var(--accent); }
+.admin-counts span { font-size:12px; color:var(--muted); font-weight:700; }
+.admin-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.admin-list .admin-entry { margin:0; }
+.admin-entry h3 { margin-bottom:5px; }
+.admin-entry p { font-size:13px; color:var(--muted); }
+.inline-check { display:flex; align-items:center; gap:5px; margin-bottom:12px; }
+.form-error { border:1px solid #e8c1c3; padding:12px; color:var(--danger); background:#fff4f4; border-radius:9px; }
+.history-list { background:var(--surface); padding:14px 20px; border:1px solid var(--line); border-radius:12px; }
+.history-list p { border-bottom:1px solid var(--line); margin:0; padding:8px 0; }
+.history-list p:last-child { border-bottom:0; }
+.browse-form { display:grid; grid-template-columns:2fr 1fr 1fr auto auto; align-items:end; gap:12px; }
+.browse-form label { margin:0; }
+.browse-form button { margin:0 0 1px; min-height:45px; white-space:nowrap; }
+.browse-form a { padding:9px 5px; }
+@media (max-width:900px) { .browse-form { grid-template-columns:1fr 1fr; } }
+@media (max-width:620px) { .admin-counts,.admin-list,.browse-form { grid-template-columns:1fr; } }
