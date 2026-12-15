@@ -51,7 +51,7 @@ config/        Local database configuration (not stored in Git)
 
 ## Security notes
 
-Passwords use PHP `password_hash`/`password_verify`. Queries use PDO prepared statements; HTML output is escaped. Login and protected actions check the session and role. POST requests require a CSRF token. Uploads allow JPEG/PNG/WebP under 5 MB with dimension and MIME checks. Uploaded files cannot be run as scripts.
+Passwords use PHP `password_hash`/`password_verify`. Queries use PDO prepared statements; HTML output is escaped. Login and protected actions check the session and role. POST requests require a CSRF token. Comments have a 15-second database-backed cooldown; repeated failed logins temporarily lock the current session. Uploads allow JPEG/PNG/WebP under 5 MB with dimension and MIME checks. Uploaded files cannot be run as scripts.
 
 This is a course project, not a production-hardened social network.
 
