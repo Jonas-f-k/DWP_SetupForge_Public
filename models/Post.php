@@ -69,6 +69,20 @@ class Post
         return $result;
     }
 
+    public function adminCount()
+    {
+        return (int) $this->db->query('SELECT COUNT(*) FROM posts')->fetchColumn();
+    }
+
+    public function adminPage($limit, $offset)
+    {
+        $query = $this->db->prepare('SELECT * FROM post_overview ORDER BY post_id DESC LIMIT ? OFFSET ?');
+        $query->bindValue(1, (int) $limit, PDO::PARAM_INT);
+        $query->bindValue(2, (int) $offset, PDO::PARAM_INT);
+        $query->execute();
+        return $query->fetchAll();
+    }
+
     public function adminList()
     {
         $sql = 'SELECT * FROM post_overview ORDER BY post_id DESC';
