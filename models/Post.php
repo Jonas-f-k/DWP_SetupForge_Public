@@ -165,6 +165,15 @@ class Post
         return $result;
     }
 
+    public function canComment($userId)
+    {
+        // A short cooldown keeps one account from flooding the comment section.
+        $sql = 'SELECT COUNT(*) FROM comments WHERE user_id = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 15 SECOND)';
+        $query = $this->db->prepare($sql);
+        $query->execute([$userId]);
+        return (int) $query->fetchColumn() === 0;
+    }
+
     public function addComment($userId, $postId, $body)
     {
         $sql = 'INSERT INTO comments (user_id, post_id, body) VALUES (?, ?, ?)';
