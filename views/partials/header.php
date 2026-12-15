@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?php echo escape($settings['site_name'] ?? 'SetupForge'); ?></title>
     <link rel="stylesheet" href="assets/style.css?v=<?php echo filemtime(__DIR__ . '/../../assets/style.css'); ?>">
+    <?php
+    $accent = $settings['accent_color'] ?? '#28715b';
+    if (!preg_match('/^#[a-fA-F0-9]{6}$/', $accent)) {
+        $accent = '#28715b';
+    }
+    ?>
+    <style>:root { --accent: <?php echo escape($accent); ?>; --accent-dark: color-mix(in srgb, <?php echo escape($accent); ?> 78%, black); --accent-soft: color-mix(in srgb, <?php echo escape($accent); ?> 12%, white); }</style>
 </head>
 <body>
 

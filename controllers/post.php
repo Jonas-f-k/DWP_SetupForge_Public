@@ -17,6 +17,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $body = trim($_POST['body'] ?? '');
         if ($body === '' || strlen($body) > 5000) {
             $error = 'Enter a comment up to 5000 bytes.';
+        } elseif (!$posts->canComment($currentUser['user_id'])) {
+            $error = 'Please wait 15 seconds between comments.';
         } else {
             $posts->addComment($currentUser['user_id'], $id, $body);
         }

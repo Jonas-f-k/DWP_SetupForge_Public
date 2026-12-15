@@ -53,6 +53,62 @@ class User
         return $result;
     }
 
+    public function countUsers($search = '')
+    {
+        $sql = 'SELECT COUNT(*) FROM users';
+        $params = [];
+        if ($search !== '') {
+            $sql .= ' WHERE username LIKE ? OR email LIKE ?';
+            $params = ['%' . $search . '%', '%' . $search . '%'];
+        }
+        $query = $this->db->prepare($sql);
+        $query->execute($params);
+        return (int) $query->fetchColumn();
+    }
+
+    public function adminPage($search, $limit, $offset)
+    {
+        $sql = 'SELECT u.user_id, u.username, u.email, u.role, u.is_banned, u.created_at,'
+             . ' (SELECT COUNT(*) FROM posts p WHERE p.user_id = u.user_id) AS post_count,'
+             . ' (SELECT COUNT(*) FROM comments c WHERE c.user_id = u.user_id) AS comment_count,'
+             . ' (SELECT COUNT(*) FROM likes l WHERE l.user_id = u.user_id) AS like_count'
+             . ' FROM users u';
+        $params = [];
+        if ($search !== '') {
+            $sql .= ' WHERE u.username LIKE ? OR u.email LIKE ?';
+            $params = ['%' . $search . '%', '%' . $search . '%'];
+        }
+        $sql .= ' ORDER BY u.user_id DESC LIMIT ? OFFSET ?';
+        $query = $this->db->prepare($sql);
+        $n = 1;
+        foreach ($params as $param) {
+            $query->bindValue($n++, $param);
+        }
+        $query->bindValue($n++, (int) $limit, PDO::PARAM_INT);
+        $query->bindValue($n, (int) $offset, PDO::PARAM_INT);
+        $query->execute();
+        return $query->fetchAll();
+    }
+
+    public function clearContent($id)
+    {
+        // Keep the account, but remove every post, comment and like by this user.
+        // Foreign keys cascade post likes, comments and post_history on deleted posts.
+        $this->db->beginTransaction();
+        try {
+            $query = $this->db->prepare('DELETE FROM likes WHERE user_id = ?');
+            $query->execute([$id]);
+            $query = $this->db->prepare('DELETE FROM comments WHERE user_id = ?');
+            $query->execute([$id]);
+            $query = $this->db->prepare('DELETE FROM posts WHERE user_id = ?');
+            $query->execute([$id]);
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
     public function update($id, $username, $email, $bio, $password)
     {
         if ($password === '') {
@@ -78,6 +134,9 @@ class User
     {
         $this->db->beginTransaction();
         try {
+            $sql = 'DELETE FROM likes WHERE user_id = ?';
+            $query = $this->db->prepare($sql);
+            $query->execute([$id]);
             $sql = 'DELETE FROM comments WHERE user_id = ?';
             $query = $this->db->prepare($sql);
             $query->execute([$id]);

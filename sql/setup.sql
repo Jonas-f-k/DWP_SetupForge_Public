@@ -88,7 +88,7 @@ CREATE TABLE content_pages
     FOREIGN KEY (updated_by) REFERENCES users (user_id) ON DELETE SET NULL
 ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO categories (name) VALUES ('General');
+INSERT INTO categories (name) VALUES ('General'), ('Gaming'), ('Workspaces');
 
 SET NAMES utf8mb4;
 
@@ -103,8 +103,8 @@ CREATE TABLE IF NOT EXISTS post_history
     FOREIGN KEY (post_id) REFERENCES posts (post_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE INDEX IF NOT EXISTS idx_posts_visibility_date ON posts (visibility, created_at, post_id);
-CREATE INDEX IF NOT EXISTS idx_comments_date ON comments (created_at, comment_id);
+CREATE INDEX idx_posts_visibility_date ON posts (visibility, created_at, post_id);
+CREATE INDEX idx_comments_date ON comments (created_at, comment_id);
 
 CREATE OR REPLACE SQL SECURITY INVOKER VIEW post_overview AS
 SELECT p.*, u.username, u.is_banned, c.name AS category_name,
@@ -148,7 +148,7 @@ WHERE NOT EXISTS (SELECT 1 FROM content_pages WHERE slug = 'contact');
 INSERT INTO site_settings (setting_key, setting_value)
 SELECT 'site_name', 'SetupForge' WHERE NOT EXISTS (SELECT 1 FROM site_settings WHERE setting_key = 'site_name');
 INSERT INTO site_settings (setting_key, setting_value)
-SELECT 'custom_style', '0' WHERE NOT EXISTS (SELECT 1 FROM site_settings WHERE setting_key = 'custom_style');
+SELECT 'accent_color', '#28715b' WHERE NOT EXISTS (SELECT 1 FROM site_settings WHERE setting_key = 'accent_color');
 
 INSERT INTO users (username, email, password_hash, bio) VALUES
 ('demo_alex', 'alex@example.com', '!LOGIN_DISABLED', 'I like simple desk setups.'),

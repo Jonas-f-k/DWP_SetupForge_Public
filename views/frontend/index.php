@@ -11,8 +11,10 @@ require __DIR__ . '/../partials/header.php';
 
 <?php } ?>
 
-<h2>Featured pictures</h2>
-<p>Still working on this section.</p>
+<h2>Hot pictures</h2>
+<?php $list = $hot; require __DIR__ . '/../partials/cards.php'; ?>
+<h2>Sticky pictures</h2>
+<?php $list = $sticky; require __DIR__ . '/../partials/cards.php'; ?>
 <h2>Newest pictures</h2>
 <?php $list = $newest; require __DIR__ . '/../partials/cards.php'; ?>
 <h2>Latest comments</h2>
