@@ -1,0 +1,37 @@
+name: PHP and SQL checks
+on:
+  push:
+    branches: [exam-project-completion-2026]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-db:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: setupforge_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, fileinfo
+      - name: PHP syntax check
+        run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: SQL setup smoke test
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq default-mysql-client
+          mysql -h127.0.0.1 -uroot -proot setupforge_test < sql/setup.sql
+          mysql -h127.0.0.1 -uroot -proot setupforge_test -e "SELECT COUNT(*) AS posts FROM post_overview; SELECT COUNT(*) AS comments FROM latest_comments; SHOW TRIGGERS;"
