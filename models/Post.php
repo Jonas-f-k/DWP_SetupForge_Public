@@ -16,6 +16,34 @@ class Post
         return $result;
     }
 
+    public function browse($categoryId, $search, $sort)
+    {
+        $sql = "SELECT * FROM post_overview WHERE visibility = 'visible' AND is_banned = 0";
+        $params = [];
+
+        if ($categoryId > 0) {
+            $sql .= " AND category_id = ?";
+            $params[] = $categoryId;
+        }
+        if ($search !== '') {
+            $sql .= " AND (title LIKE ? OR description LIKE ?)";
+            $params[] = '%' . $search . '%';
+            $params[] = '%' . $search . '%';
+        }
+
+        if ($sort === 'oldest') {
+            $sql .= ' ORDER BY created_at ASC, post_id ASC';
+        } elseif ($sort === 'popular') {
+            $sql .= ' ORDER BY like_count DESC, post_id DESC';
+        } else {
+            $sql .= ' ORDER BY created_at DESC, post_id DESC';
+        }
+
+        $query = $this->db->prepare($sql);
+        $query->execute($params);
+        return $query->fetchAll();
+    }
+
     public function hot()
     {
         $sql = "SELECT * FROM post_overview WHERE visibility = 'visible' AND is_banned = 0 AND is_hot = 1 ORDER BY post_id DESC LIMIT 6";
@@ -81,11 +109,11 @@ class Post
         $query->execute([$categoryId, $title, $description, $image, $id]);
     }
 
-    public function moderate($id, $visibility)
+    public function moderate($id, $visibility, $isHot, $isSticky)
     {
-        $sql = 'UPDATE posts SET visibility = ? WHERE post_id = ?';
+        $sql = 'UPDATE posts SET visibility = ?, is_hot = ?, is_sticky = ? WHERE post_id = ?';
         $query = $this->db->prepare($sql);
-        $query->execute([$visibility, $id]);
+        $query->execute([$visibility, $isHot, $isSticky, $id]);
     }
 
     public function delete($id)
