@@ -18,7 +18,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (isset($_POST['visibility']) && $_POST['visibility'] === 'hidden') {
                 $visibility = 'hidden';
             }
-            $posts->moderate($id, $visibility);
+            $isHot = isset($_POST['is_hot']) ? 1 : 0;
+            $isSticky = isset($_POST['is_sticky']) ? 1 : 0;
+            $posts->moderate($id, $visibility, $isHot, $isSticky);
         } elseif ($action === 'access' || $action === 'delete_user') {
             if ($id == $currentUser['user_id']) {
                 $error = 'You cannot remove your own admin access or account.';
@@ -56,6 +58,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         } elseif ($action === 'delete_page') {
             $cms->deletePage($id);
+        } elseif ($action === 'settings') {
+            $siteName = trim((string) ($_POST['site_name'] ?? ''));
+            $accentColor = trim((string) ($_POST['accent_color'] ?? ''));
+            if ($siteName === '' || strlen($siteName) > 60) {
+                $error = 'Choose a site name (maximum 60 characters).';
+            } elseif (!preg_match('/^#[a-fA-F0-9]{6}$/', $accentColor)) {
+                $error = 'Choose a valid colour.';
+            } else {
+                $cms->setting('site_name', $siteName, $currentUser['user_id']);
+                $cms->setting('accent_color', $accentColor, $currentUser['user_id']);
+            }
         }
     } catch (PDOException $e) {
         if ($db->inTransaction()) {
@@ -73,3 +86,4 @@ $allPosts = $posts->adminList();
 $allUsers = $users->all();
 $editablePages = $cms->pages();
 $editablePages[] = ['page_id' => 0, 'slug' => '', 'title' => '', 'body' => '', 'is_published' => 0];
+ $recentHistory = $posts->history();
